@@ -1,78 +1,58 @@
 import java.util.Objects;
 
-public class Personagem {
+public abstract class Personagem {
     private String nome;
     private String classe;
     private int nivel;
     private int pontosDeVida;
     private double poderBase;
 
-    // Construtor completo utilizando os setters para garantir a validação inicial
+    // Construtor completo
     public Personagem(String nome, String classe, int nivel, int pontosDeVida, double poderBase) {
         this.nome = nome;
         this.classe = classe;
-        setNivel(nivel);
-        setPontosDeVida(pontosDeVida);
+        this.nivel = nivel;
+        this.pontosDeVida = pontosDeVida;
         this.poderBase = poderBase;
     }
 
+    // Método abstrato obrigatório para as subclasses
+    public abstract void usarHabilidade();
+
+    // Exibição clara e formatada dos atributos comuns
+    public void exibirStatus() {
+        System.out.println("Nome: " + nome);
+        System.out.println("Classe: " + classe);
+        System.out.println("Nível: " + nivel);
+        System.out.println("Pontos de Vida: " + pontosDeVida);
+        System.out.println("Poder Base: " + poderBase);
+    }
+
+    // Método protegido para incrementar o poder
+    protected void atribuirBencao(double valor) {
+        this.poderBase += valor;
+    }
+
+    // Getters para uso na classe principal e no instanceof
     public String getNome() { return nome; }
-    public void setNome(String nome) { this.nome = nome; }
-
     public String getClasse() { return classe; }
-    public void setClasse(String classe) { this.classe = classe; }
-
     public int getNivel() { return nivel; }
-    // Validação: Nível não pode ser negativo
-    public void setNivel(int nivel) {
-        if (nivel >= 0) {
-            this.nivel = nivel;
-        } else {
-            System.out.println("Erro: O nível não pode ser negativo! Definido como 0.");
-            this.nivel = 0;
-        }
-    }
-
-    public int getPontosDeVida() { return pontosDeVida; }
-    // Validação: Pontos de vida não podem ser negativos
-    public void setPontosDeVida(int pontosDeVida) {
-        if (pontosDeVida >= 0) {
-            this.pontosDeVida = pontosDeVida;
-        } else {
-            System.out.println("Erro: Os pontos de vida não podem ser negativos! Definido como 0.");
-            this.pontosDeVida = 0;
-        }
-    }
-
     public double getPoderBase() { return poderBase; }
-    public void setPoderBase(double poderBase) { this.poderBase = poderBase; }
 
-    public void usarHabilidade() {
-        // Será sobrescrito pelas subclasses
-    }
-
-    // Sobrescrita do toString() para formatação legível
     @Override
-    public String toString() {
-        return "Nome: " + nome + "\n" +
-               "Classe: " + classe + "\n" +
-               "Nível: " + nivel + "\n" +
-               "Pontos de Vida: " + pontosDeVida + "\n" +
-               "Poder Base: " + poderBase;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Personagem that = (Personagem) o;
+        return nivel == that.nivel && 
+               pontosDeVida == that.pontosDeVida && 
+               Double.compare(that.poderBase, poderBase) == 0 && 
+               Objects.equals(nome, that.nome) && 
+               Objects.equals(classe, that.classe);
     }
 
-    // Sobrescrita do equals() baseada em Nome e Classe
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-        Personagem outro = (Personagem) obj;
-        return Objects.equals(nome, outro.nome) && Objects.equals(classe, outro.classe);
-    }
-
-    // Sobrescrita do hashCode() consistente com o equals()
     @Override
     public int hashCode() {
-        return Objects.hash(nome, classe);
+        return Objects.hash(nome, classe, nivel, pontosDeVida, poderBase);
     }
 }
